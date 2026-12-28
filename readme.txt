@@ -4,7 +4,7 @@ Tags: webp, avif, compress images
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ In the settings, turn off "In the whole page": the photos in your texts stay lig
 The page caches people use most are emptied when the work ends. If yours is another one, clear it then, and also after deleting the plugin: its pages may still ask for the copies.
 
 == Changelog ==
+
+= 1.1.0 =
+* From openplugwp.com: new versions show in Dashboard, Updates, and install with a click. Each one is signed, and one that is not ours is refused.
 
 = 1.0.1 =
 * Ready for the WordPress.org directory: the actions for AI tools are offered only where WordPress knows them.

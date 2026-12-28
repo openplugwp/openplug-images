@@ -45,8 +45,9 @@ Without git: **Code → Download ZIP**, unzip it, rename the folder to `openplug
 - The lighter copies, next to the originals, and what is known of them in the data of each picture.
 - A folder, `openplug-images`, among the uploads: copies of the pictures outside the library, copies of the style sheets with lighter backgrounds, and for 30 days the large photos you asked to make smaller.
 - One table, with the list of the files, and a few options.
-- It contacts no other server. To go on in the background, the site calls itself.
+- For its work it contacts no other server. To go on in the background, the site calls itself.
 - Deleting the plugin removes all of this. Your originals stay, and the large photos still kept go back in their place. If your site has a page cache, clear it: its pages may still ask for the copies.
+- The copy from openplugwp.com asks our site for the list of the new versions, when WordPress looks for its own. The list is the same for everybody: the question does not say which site asks, nor which plugins it has. `add_filter( 'openplug_updates', '__return_false' );` turns it off.
 
 ## What it leaves out
 

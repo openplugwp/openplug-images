@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       OPImages
  * Description:       Makes lighter WebP and AVIF copies of your pictures on your own server, and shows those to visitors.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            OpenPlugWP
@@ -18,7 +18,7 @@ namespace OpenPlug\Images;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const DB      = 'openplug_images_db';       // Option: version of the data, and what is known of the time before it.
 const META    = '_openplug_images';         // Meta: the copies of a picture, see convert.php.
 const SAVED   = '_openplug_images_saved';   // Meta: bytes its copies save.

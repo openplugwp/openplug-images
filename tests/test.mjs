@@ -52,6 +52,16 @@ php(`\\OpenPlug\\Images\\convert(${first});return 1;`);
 i = info();
 check('AVIF', i.meta.format === 'avif' && existsSync(`${dir}/${i.meta.files[0]}.avif`), JSON.stringify(i.meta));
 await import('./pictures.mjs');
+// While a turn is at work, others write in the plans of the site: another plugin adds its own, or ours is turned off.
+// The second time it asks whether it is paused, the turn has begun.
+const meanwhile = (more) => php(`$say=function($n){global $wpdb;return maybe_unserialize($wpdb->get_var("SELECT option_value FROM $wpdb->options WHERE option_name='$n'"));};$put=function($n,$v){global $wpdb;$wpdb->update($wpdb->options,array('option_value'=>serialize($v)),array('option_name'=>$n));};
+$first=array('cron'=>$say('cron'),'active_plugins'=>$say('active_plugins'));$done=0;add_filter('query',function($v)use(&$done,$say,$put){if(!preg_match('/^SELECT.*openplug_images_paused/s',$v)||2!==++$done)return $v;${more}return $v;});
+do_action('openplug_images_queue');$h=array();foreach($say('cron') as $t)foreach(is_array($t)?$t:array() as $k=>$x)$h[]=$k;foreach($first as $n=>$v)$put($n,$v);wp_cache_flush();return array($done>1,$h);`);
+const guest = meanwhile(`$c=$say('cron');$c[time()+9999]['of_another']=array('a'=>array('schedule'=>false,'args'=>array()));$put('cron',$c);`);
+check('what another plugin plans during a turn stays', guest[0] && guest[1].includes('of_another') && guest[1].includes('openplug_images_daily'), JSON.stringify(guest));
+const gone = meanwhile(`$c=$say('cron');foreach($c as $t=>$l)if(is_array($l))$c[$t]=array_diff_key($l,array('openplug_images_daily'=>1,'openplug_images_queue'=>1));$put('cron',array_filter($c));$put('active_plugins',array());`);
+check('turned off during a turn, it plans nothing more', gone[0] && !gone[1].some((n) => n.startsWith('openplug_images')), JSON.stringify(gone));
+
 const { afterUninstall } = await import('./giant.mjs');
 const left = uninstall('openplug-images');
 afterUninstall();

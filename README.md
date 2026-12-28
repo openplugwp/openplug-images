@@ -6,7 +6,7 @@ Pictures are usually the heaviest part of a page. OPImages makes lighter copies 
 
 Requires WordPress 6.4 and PHP 7.4, or newer. Tested up to WordPress 7.2. Part of OpenPlugWP: open source WordPress plugins, written from scratch.
 
-![The Pictures page, with the space saved](.github/screenshot.png)
+![Choosing how light the pictures should be: the original on one side of the line, the lighter copy on the other](.github/screenshot.png)
 
 ## What it does
 

@@ -227,11 +227,35 @@ function resume() {
 }
 
 /**
+ * Has the plans of WordPress read again before they are written.
+ *
+ * They are one list for the whole site. A turn lasts long, and the list it read at its start would bring back what was
+ * taken away meanwhile, and take away what others planned.
+ */
+function read_plans() {
+	wp_cache_delete( 'alloptions', 'options' );
+	wp_cache_delete( 'cron', 'options' );
+}
+
+/**
+ * Whether the plugin is among the active ones. It may be turned off while a turn is at work.
+ *
+ * @return bool
+ */
+function is_active() {
+	wp_cache_delete( 'alloptions', 'options' );
+	wp_cache_delete( 'active_plugins', 'options' );
+	$name = plugin_basename( dirname( __DIR__ ) . '/openplug-images.php' );
+	return in_array( $name, (array) get_option( 'active_plugins' ), true ) || ( is_multisite() && isset( get_site_option( 'active_sitewide_plugins' )[ $name ] ) );
+}
+
+/**
  * Plans the next turn.
  *
  * @param int $seconds In how many seconds.
  */
 function arrange( $seconds ) {
+	read_plans();
 	wp_clear_scheduled_hook( 'openplug_images_queue' );
 	wp_schedule_single_event( time() + $seconds, 'openplug_images_queue' );
 }
@@ -245,8 +269,11 @@ function run_queue() {
 	if ( paused() ) {
 		return;
 	}
+	$active = is_active(); // Not when a site loads it in a way of its own.
 	arrange( MINUTE_IN_SECONDS ); // Planned before starting: if a picture stops PHP, the others go on.
-	if ( 'idle' === work( turn_seconds(), true ) ) {
+	$left = work( turn_seconds(), true );
+	if ( 'idle' === $left || ( $active && ! is_active() ) ) {
+		read_plans();
 		wp_clear_scheduled_hook( 'openplug_images_queue' );
 	} elseif ( ! paused() ) {
 		arrange( 0 );

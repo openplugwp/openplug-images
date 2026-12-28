@@ -13,7 +13,8 @@ $add=function($f){$id=wp_insert_attachment(array('post_mime_type'=>wp_get_image_
 $go=function($kind){$s=${NS}start_job($kind);for($n=0;$n<60&&${NS}is_open(${NS}job());$n++)do_action('openplug_images_queue');return array($s,${NS}job());};
 $look=function($id){clearstatcache();$f=get_attached_file($id);$d=wp_get_attachment_metadata($id);$s=getimagesize($f);$x=function_exists('exif_read_data')&&'image/jpeg'===$s['mime']?@exif_read_data($f):array();$x=$x?$x:array();return array('file'=>basename($f),'md5'=>md5_file($f),'w'=>$s[0],'h'=>$s[1],'mw'=>$d['width'],'mh'=>$d['height'],'bytes'=>filesize($f),'mb'=>isset($d['filesize'])?$d['filesize']:0,'turn'=>isset($x['Orientation'])?$x['Orientation']:0,'artist'=>isset($x['Artist'])?$x['Artist']:'');};
 $corner=function($id,$x,$y){$f=get_attached_file($id);$i='.png'===substr($f,-4)?imagecreatefrompng($f):imagecreatefromjpeg($f);$c=imagecolorsforindex($i,imagecolorat($i,$x,$y));return $c['red']>200&&$c['green']<60&&$c['blue']<60?'red':($c['alpha']>120?'clear':'other');};
-$left=function()use($dir){return array_map('basename',array_merge(glob("$dir/*.openplug.*"),glob("$dir/*.signed")));};
+// The work in the background may be writing a copy of another photo right now: only that is waited for.
+$left=function()use($dir){for($n=0;$n<30&&glob("$dir/*.openplug.{webp,avif}",GLOB_BRACE);$n++)sleep(1);return array_map('basename',array_merge(glob("$dir/*.openplug.*"),glob("$dir/*.signed")));};
 $store=wp_upload_dir()['basedir'].'/openplug-images/originals';$kept=function()use($store){return is_dir($store)?iterator_count(new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($store,FilesystemIterator::SKIP_DOTS)),'/\\.(jpe?g|png)$/')):0;};
 `;
 const run = (code) => php(make + code);
